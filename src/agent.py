@@ -177,6 +177,18 @@ class DataPilotAgent:
             )
 
         if isinstance(exc, (BadRequestError, APIStatusError)):
+            if "data policy" in lower_msg or "privacy" in lower_msg:
+                return AgentResponse(
+                    answer=(
+                        "🔒 **Política de privacidade do OpenRouter bloqueou provedores gratuitos (404).**\n\n"
+                        "Acesse **Settings → Privacy** em [openrouter.ai/settings/privacy](https://openrouter.ai/settings/privacy), "
+                        "habilite o uso de provedores gratuitos que podem registrar prompts (lembrando de não enviar dados "
+                        "sensíveis nos testes) e tente novamente."
+                    ),
+                    model=self.model,
+                    error="data_policy_error",
+                )
+
             tool_unsupported_hints = (
                 "tool",
                 "function",
@@ -189,9 +201,9 @@ class DataPilotAgent:
                     answer=(
                         "🛠️ **O modelo configurado não suportou *tool calling* nesta requisição.**\n\n"
                         f"Modelo atual: `{self.model}`.\n\n"
-                        "O roteador `openrouter/free` pode selecionar modelos gratuitos sem suporte a ferramentas em "
-                        "determinados momentos. Tente novamente ou defina um modelo com suporte estável a *tool calling* "
-                        "no `.env`, como `openai/gpt-4o-mini` ou `google/gemini-2.0-flash-001`."
+                        "Tente novamente ou defina uma alternativa `:free` com suporte a ferramentas no `.env`, como "
+                        "`google/gemma-4-26b-a4b-it:free`, `google/gemma-4-31b-it:free`, "
+                        "`nvidia/nemotron-3.5-lightning:free` ou `z-ai/glm-5.3:free`."
                     ),
                     model=self.model,
                     error="tool_calling_unsupported",
